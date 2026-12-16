@@ -18,6 +18,8 @@ export async function getStaticPaths() {
 const { croqui } = Astro.props;
 const { Content } = await render(croqui);
 const d = croqui.data;
+/** Croqui de boulder (blocos e linhas) ou de via longa (vias e enfiadas, com graus como no croqui original). */
+const boulder = d.tipo === 'boulder';
 
 /** Grau V como número (V6/7 → 6 e 7), para as faixas de grau de cada bloco. */
 function numerosV(g: string): number[] {
@@ -27,7 +29,7 @@ function numerosV(g: string): number[] {
 }
 function faixaTexto(linhas: { grau: string }[]): string {
   const vs = linhas.flatMap((l) => numerosV(l.grau));
-  if (!vs.length) return linhas.length ? 'projetos' : '';
+  if (!vs.length) return linhas.length && boulder ? 'projetos' : '';
   const a = Math.min(...vs), b = Math.max(...vs);
   return a === b ? `V${a}` : `V${a}–V${b}`;
 }
@@ -47,10 +49,14 @@ const og = d.capa ? (await getImage({ src: d.capa, width: 1200 })).src : undefin
 const faixas = [
   ['facil', 'V0–V2'], ['medio', 'V3–V5'], ['dificil', 'V6–V8'], ['muito-dificil', 'V9+'], ['projeto', 'projeto'],
 ] as const;
-const descricao = `Croqui de ${d.tipo} ${d.setor} — ${d.regiao}, ${d.municipio}. ${todas.length} linhas em ${totalBlocos} blocos. Versão ${d.versao}, web e PDF.`;
-const numeros = [
-  [todas.length, 'linhas'], [totalBlocos, 'blocos'], [subsetores.length, 'subsetores'], [faixaTexto(todas), 'graus'],
-] as const;
+const descricao = boulder
+  ? `Croqui de ${d.tipo} ${d.setor} — ${d.regiao}, ${d.municipio}. ${todas.length} linhas em ${totalBlocos} blocos. Versão ${d.versao}, web e PDF.`
+  : `Croqui de ${d.tipo} ${d.setor} — ${d.regiao}, ${d.municipio}. ${subsetores.length} vias, ${todas.length} enfiadas. Versão ${d.versao}, web e PDF.`;
+const numeros = boulder
+  ? [[todas.length, 'linhas'], [totalBlocos, 'blocos'], [subsetores.length, 'subsetores'], [faixaTexto(todas), 'graus']] as const
+  : [[subsetores.length, 'vias'], [todas.length, 'enfiadas']] as const;
+/** rótulo da contagem de linhas de um bloco: "linhas" no boulder, "enfiadas" na via longa */
+const contaLinhas = (n: number) => (boulder ? plural(n, 'linha', 'linhas') : plural(n, 'enfiada', 'enfiadas'));
 ---
 <Base titulo={d.titulo} descricao={descricao} imagem={og} noindex={d.rascunho} classe="pagina-croqui">
   {d.rascunho && <p class="aviso faixa-rascunho">Rascunho — esta versão ainda não foi publicada na croquiteca.</p>}
@@ -92,18 +98,20 @@ const numeros = [
       <dl class="ficha">
         <div><dt>Local</dt><dd>{d.municipio}</dd></div>
         <div><dt>Estilo</dt><dd>{d.tipo}</dd></div>
-        <div><dt>Linhas</dt><dd>{todas.length} em {totalBlocos} blocos</dd></div>
+        {boulder ? <div><dt>Linhas</dt><dd>{todas.length} em {totalBlocos} blocos</dd></div> : <div><dt>Vias</dt><dd>{subsetores.length}, com {todas.length} enfiadas levantadas</dd></div>}
         <div><dt>Escala</dt><dd>{d.escala}</dd></div>
         {d.coordenadas && <div><dt>Coordenadas</dt><dd class="coord">{d.coordenadas.join(', ')}</dd></div>}
       </dl>
       <div class="legenda">
         <h2>Como ler o croqui</h2>
+        {boulder ? <>
         <ul>
           {faixas.map(([f, rot]) => <li><span class="traco" style={`--cor:${CORES_FAIXA[f]}`} data-projeto={f === 'projeto' ? '' : undefined}></span>{rot}</li>)}
         </ul>
         <p class="exemplo"><span class="marca-inicio">1</span> início da linha <span class="marca-topo">1</span> topo</p>
         <p class="pequeno">Linhas numeradas dentro de cada bloco. SDS = saída sentado. Graus sugeridos: confirme na rocha.</p>
         <p class="legenda-mapa"><span class="lm-bloco"></span>bloco do croqui <span class="lm-outro"></span>outro bloco <span class="lm-trilha"></span>trilha <span class="lm-saida"></span>saída</p>
+        </> : <p class="pequeno">Enfiadas numeradas dentro de cada via, com o grau como no croqui original. Quando dois croquis discordam, a enfiada traz as duas versões. Graus sugeridos: confirme na rocha.</p>}
       </div>
     </aside>
   </section>
@@ -122,7 +130,7 @@ const numeros = [
         <li><a href={`#${s.id}`}>
           <span class="indice-num">{String(i + 1).padStart(2, '0')}</span>
           <span class="indice-nome">{s.nome}</span>
-          <span class="indice-meta">{plural(s.blocos.length, 'bloco', 'blocos')} · {plural(s.blocos.reduce((n, b) => n + b.linhas.length, 0), 'linha', 'linhas')}</span>
+          <span class="indice-meta">{boulder ? `${plural(s.blocos.length, 'bloco', 'blocos')} · ${contaLinhas(s.blocos.reduce((n, b) => n + b.linhas.length, 0))}` : contaLinhas(s.blocos.reduce((n, b) => n + b.linhas.length, 0))}</span>
         </a></li>
       ))}
     </ol>
@@ -134,7 +142,7 @@ const numeros = [
         <span class="sub-num">{String(i + 1).padStart(2, '0')}</span>
         <div>
           <h2>{s.nome}</h2>
-          <p class="sub-meta">{plural(s.blocos.length, 'bloco', 'blocos')} · {plural(s.blocos.reduce((n, b) => n + b.linhas.length, 0), 'linha', 'linhas')} · {faixaTexto(s.blocos.flatMap((b) => b.linhas))}</p>
+          <p class="sub-meta">{boulder ? `${plural(s.blocos.length, 'bloco', 'blocos')} · ${contaLinhas(s.blocos.reduce((n, b) => n + b.linhas.length, 0))} · ${faixaTexto(s.blocos.flatMap((b) => b.linhas))}` : contaLinhas(s.blocos.reduce((n, b) => n + b.linhas.length, 0))}</p>
         </div>
       </header>
       {s.descricao && <p class="sub-desc">{s.descricao}</p>}
@@ -167,7 +175,7 @@ const numeros = [
           <div class="inicio-bloco">
             <header class="bloco-cabeca">
               <h3>{b.nome}</h3>
-              <span class="bloco-meta">{plural(b.linhas.length, 'linha', 'linhas')}{faixaTexto(b.linhas) && ` · ${faixaTexto(b.linhas)}`}</span>
+              <span class="bloco-meta">{contaLinhas(b.linhas.length)}{faixaTexto(b.linhas) && ` · ${faixaTexto(b.linhas)}`}</span>
             </header>
             {b.descricao && <p class="bloco-desc">{b.descricao}</p>}
             {b.fotos.slice(0, 1).map((f) => (

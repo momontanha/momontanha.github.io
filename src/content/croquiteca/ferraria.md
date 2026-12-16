@@ -2,6 +2,7 @@
 nome: "Ferraria"
 regiao: "Serra do Ibitiraquire"
 tipo: "montanha"
+croqui: ferraria
 capa: "../../assets/wp/2022/09/20220721_114448.jpg"
 links:
   - rotulo: "Croqui (download)"
