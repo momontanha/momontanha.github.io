@@ -4,9 +4,9 @@ setor: Ferraria
 regiao: Serra do Ibitiraquire
 municipio: 'a confirmar (PR)'
 tipo: via longa
-versao: '0.3'
+versao: '0.4'
 atualizado: 2026-12-16
-rascunho: true
+rascunho: false
 subtitulo: Vias longas no Pico Ferraria
 capa: ../../assets/wp/2022/09/20220721_114448.jpg
 capa_posicao: center
@@ -16,15 +16,16 @@ abertura:
 escala: Graduação brasileira (grau geral em algarismo, crux em romano ou arábico, como em cada croqui original)
 creditos:
 - 'Organização deste croqui: Leandro Cechinel.'
-- 'Deus e o Diabo: croqui desenhado e topo em foto da via, da pasta Ferraria no Drive. Os arquivos não trazem o nome de quem desenhou; conquistadores Ed, Val, Willian, Sassá e França.'
-- 'Musguenta: topo em foto da pasta Ferraria no Drive (Ed, Val, Leo e Willian, 2004). Autor da foto não indicado.'
-- 'Aqui se vive: croqui desenhado da pasta Ferraria no Drive (Ed Padilha, Valdesir Machado, Willian Lacerda e Italo Miara, 2021). Autor do desenho não indicado.'
+- 'Deus e o Diabo: croqui desenhado e topo em foto da via. Os arquivos não trazem o nome de quem desenhou; conquistadores Ed, Val, Willian, Sassá e França.'
+- 'Musguenta: topo em foto (Ed, Val, Leo e Willian, 2004). Autor da foto não indicado.'
+- 'Aqui se vive: croqui desenhado (Ed Padilha, Valdesir Machado, Willian Lacerda e Italo Miara, 2021). Autor do desenho não indicado.'
 - 'Dança com Loucos: croqui desenhado da conquista (enviado por Cechinel) e topo de um post no Instagram, autor não indicado.'
 - 'Acesso e dicas da Deus e o Diabo: relato de Maurilio Hadas (2020) no Momontanha.'
 historico:
+- {versao: '0.4', data: 2026-12-16, mudancas: 'Sai do rascunho e entra no site. Ajuste nos créditos e no texto, sem mudar as vias.'}
 - {versao: '0.3', data: 2026-12-16, mudancas: 'A Dança com Loucos ganha as oito enfiadas, o grau, o material e a equipe, pelo croqui desenhado da conquista, e o topo com as três vias. Ficam a confirmar o grau da P3, que não foi anotado, e o "7?" da P7.'}
-- {versao: '0.2', data: 2026-12-16, mudancas: 'Entra a via Dança com Loucos, ainda sem enfiadas nem grau, com uma foto da pasta da via no Drive.'}
-- {versao: '0.1', data: 2026-12-16, mudancas: 'Primeira versão, em rascunho. Junta as três vias que têm croqui na pasta do Drive (Deus e o Diabo, Musguenta e Aqui se vive), com as enfiadas e graus como nos croquis originais, e o acesso do relato de 2020. Os topos entram como estão, ainda sem as linhas redesenhadas. Faltam as enfiadas da Musguenta, a via Dança com Loucos, as coordenadas e o município.'}
+- {versao: '0.2', data: 2026-12-16, mudancas: 'Entra a via Dança com Loucos, ainda sem enfiadas nem grau, com uma foto da via.'}
+- {versao: '0.1', data: 2026-12-16, mudancas: 'Primeira versão, em rascunho. Junta as três vias que já tinham croqui (Deus e o Diabo, Musguenta e Aqui se vive), com as enfiadas e graus como nos croquis originais, e o acesso do relato de 2020. Os topos entram como estão, ainda sem as linhas redesenhadas. Faltam as enfiadas da Musguenta, a via Dança com Loucos, as coordenadas e o município.'}
 subsetores:
 - nome: Deus e o Diabo
   descricao: '500 m, 6º VIIIa (A1) E3. Conquista: P1 a P6 por Ed, Sassá e França; P7 a P11 por Ed, Val e William. Material: 12 a 15 costuras, 1 jogo de friends do #0.3 ao #5 (um #5 ajuda na P5), cliffs de buraco, estribos e duas cordas de 60 m. Os dois croquis da via divergem em alguns graus; as diferenças estão anotadas em cada enfiada.'
@@ -33,9 +34,9 @@ subsetores:
     descricao: 'Do P1 ao P4 é uma rampa com chapeletas, tranquila até o platô de bivaque. A P10 é a enfiada mais difícil e mais bonita. Do P11 ao cume são uns 20 minutos, e lá tem livro de cume. Para descer, dá para rapelar do P8 direto para o P6.'
     fotos:
     - imagem: ../../assets/croquis/ferraria/deus-e-o-diabo-topo.jpg
-      credito: 'Topo da via (pasta Ferraria no Drive, autor não indicado)'
+      credito: 'Topo da via (autor não indicado)'
     - imagem: ../../assets/croquis/ferraria/deus-e-o-diabo-croqui-a-mao.jpg
-      credito: 'Croqui desenhado da via (pasta Ferraria no Drive, autor não indicado)'
+      credito: 'Croqui desenhado da via (autor não indicado)'
     links:
     - rotulo: Vídeo da via (YouTube)
       url: https://www.youtube.com/watch?v=1eezdzTC2jg
@@ -60,7 +61,7 @@ subsetores:
     descricao: 'Foto com o traçado da via. As enfiadas ainda não foram levantadas.'
     fotos:
     - imagem: ../../assets/croquis/ferraria/musguenta.jpg
-      credito: 'Topo da via (pasta Ferraria no Drive, autor não indicado)'
+      credito: 'Topo da via (autor não indicado)'
 - nome: Aqui se vive
   descricao: '510 m, 6º VIIIb A1 E2 D4. Conquista: Ed Padilha, Valdesir Machado, Willian Lacerda e Italo Miara, em 03/06/2021. Material: 18 costuras, 1 camalot #2, 1 camalot #4 e 2 cliffs talon. A trilha de acesso passa por uma laje de pedra; dela sai, à esquerda, a trilha para a Deus e o Diabo.'
   blocos:
@@ -68,7 +69,7 @@ subsetores:
     descricao: 'Do topo da última enfiada ao cume são uns 20 minutos.'
     fotos:
     - imagem: ../../assets/croquis/ferraria/aqui-se-vive.jpg
-      credito: 'Croqui desenhado da via (pasta Ferraria no Drive, autor não indicado)'
+      credito: 'Croqui desenhado da via (autor não indicado)'
     linhas:
     - {n: 1, nome: Enfiada 1, grau: 4º, descricao: '60 m.'}
     - {n: 2, nome: Enfiada 2, grau: 6º, descricao: '55 m. Proteções em móvel #2 e #4.'}
@@ -99,7 +100,7 @@ subsetores:
     - imagem: ../../assets/croquis/ferraria/danca-com-loucos-croqui-5.jpg
       credito: 'Croqui desenhado da conquista, P8 e cume (enviado por Cechinel)'
     - imagem: ../../assets/croquis/ferraria/danca-com-loucos-laje.jpg
-      credito: 'Foto: pasta Ferraria - Dança com Loucos no Drive, autor não indicado'
+      credito: 'Foto da via (autor não indicado)'
     linhas:
     - {n: 1, nome: P1, grau: 6º, descricao: '50 m. Camalots #2 e #5 no começo.'}
     - {n: 2, nome: P2, grau: 6º, descricao: '60 m.'}
@@ -111,9 +112,9 @@ subsetores:
     - {n: 8, nome: P8, grau: 8a, descricao: '60 m. Camalot #3 opcional. Tem espinhos no mato antes da parada. Do P8 segue para o cume.'}
 ---
 
-O **Ferraria** é uma das montanhas da **Serra do Ibitiraquire**, com paredões de granito que guardam algumas das vias longas mais compridas do Paraná, de 420 a 510 m. São quatro vias: Deus e o Diabo, Musguenta, Aqui se vive e Dança com Loucos. Este croqui junta, num só lugar, os croquis das vias que estavam espalhados na pasta do Drive e o que aprendemos na escalada da Deus e o Diabo em 2020.
+O **Ferraria** é uma das montanhas da **Serra do Ibitiraquire**, com paredões de granito que guardam algumas das vias longas mais compridas do Paraná, de 420 a 510 m. São quatro vias: Deus e o Diabo, Musguenta, Aqui se vive e Dança com Loucos. Este croqui junta, num só lugar, os croquis das vias que estavam espalhados e o que aprendemos na escalada da Deus e o Diabo em 2020.
 
-É um croqui pessoal e informal, em rascunho. Os graus estão como nos croquis originais; quando dois croquis da mesma via discordam, as duas versões aparecem na enfiada. A ideia é ir completando aos poucos.
+É um croqui pessoal e informal, ainda em construção. Os graus estão como nos croquis originais; quando dois croquis da mesma via discordam, as duas versões aparecem na enfiada. A ideia é ir completando aos poucos.
 
 ## Acesso
 
