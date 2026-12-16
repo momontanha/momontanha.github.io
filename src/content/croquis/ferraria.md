@@ -4,7 +4,7 @@ setor: Ferraria
 regiao: Serra do Ibitiraquire
 municipio: 'a confirmar (PR)'
 tipo: via longa
-versao: '0.1'
+versao: '0.2'
 atualizado: 2026-12-16
 rascunho: true
 subtitulo: Vias longas no Pico Ferraria
@@ -19,8 +19,10 @@ creditos:
 - 'Deus e o Diabo: croqui desenhado e topo em foto da via, da pasta Ferraria no Drive. Os arquivos não trazem o nome de quem desenhou; conquistadores Ed, Val, Willian, Sassá e França.'
 - 'Musguenta: topo em foto da pasta Ferraria no Drive (Ed, Val, Leo e Willian, 2004). Autor da foto não indicado.'
 - 'Aqui se vive: croqui desenhado da pasta Ferraria no Drive (Ed Padilha, Valdesir Machado, Willian Lacerda e Italo Miara, 2021). Autor do desenho não indicado.'
+- 'Dança com Loucos: nome e foto da pasta da via no Drive; equipe pela lista de material da expedição de 2023.'
 - 'Acesso e dicas da Deus e o Diabo: relato de Maurilio Hadas (2020) no Momontanha.'
 historico:
+- {versao: '0.2', data: 2026-12-16, mudancas: 'Entra a via Dança com Loucos, ainda sem enfiadas nem grau, com uma foto da pasta da via no Drive.'}
 - {versao: '0.1', data: 2026-12-16, mudancas: 'Primeira versão, em rascunho. Junta as três vias que têm croqui na pasta do Drive (Deus e o Diabo, Musguenta e Aqui se vive), com as enfiadas e graus como nos croquis originais, e o acesso do relato de 2020. Os topos entram como estão, ainda sem as linhas redesenhadas. Faltam as enfiadas da Musguenta, a via Dança com Loucos, as coordenadas e o município.'}
 subsetores:
 - nome: Deus e o Diabo
@@ -77,9 +79,17 @@ subsetores:
     - {n: 8, nome: Enfiada 8, grau: 6+, descricao: '30 m.'}
     - {n: 9, nome: Enfiada 9, grau: 7b, descricao: '60 m.'}
     - {n: 10, nome: Enfiada 10, grau: 5º, descricao: '60 m. Cume a uns 20 minutos.'}
+- nome: Dança com Loucos
+  descricao: 'Via mais nova do Ferraria, aberta em expedição de junho de 2023 com Ed, Willian, Val e Cechinel (pela lista de material da expedição, a confirmar). O nome vem da pasta da via no Drive; pode ser também "Dançando com Loucos". Faltam extensão, grau, enfiadas, material e o traçado.'
+  blocos:
+  - nome: Enfiadas
+    descricao: 'Enfiadas ainda não levantadas: não achei croqui nem topo da via no Drive, no e-mail, no site ou na web.'
+    fotos:
+    - imagem: ../../assets/croquis/ferraria/danca-com-loucos-laje.jpg
+      credito: 'Foto: pasta Ferraria - Dança com Loucos no Drive, autor não indicado'
 ---
 
-O **Ferraria** é uma das montanhas da **Serra do Ibitiraquire**, com paredões de granito que guardam algumas das vias longas mais compridas do Paraná, de 420 a 510 m. Este croqui junta, num só lugar, os croquis das vias que estavam espalhados na pasta do Drive e o que aprendemos na escalada da Deus e o Diabo em 2020.
+O **Ferraria** é uma das montanhas da **Serra do Ibitiraquire**, com paredões de granito que guardam algumas das vias longas mais compridas do Paraná, de 420 a 510 m. São quatro vias: Deus e o Diabo, Musguenta, Aqui se vive e Dança com Loucos. Este croqui junta, num só lugar, os croquis das vias que estavam espalhados na pasta do Drive e o que aprendemos na escalada da Deus e o Diabo em 2020.
 
 É um croqui pessoal e informal, em rascunho. Os graus estão como nos croquis originais; quando dois croquis da mesma via discordam, as duas versões aparecem na enfiada. A ideia é ir completando aos poucos.
 
@@ -91,6 +101,6 @@ O **Ferraria** é uma das montanhas da **Serra do Ibitiraquire**, com paredões 
 ## Falta levantar
 
 - Enfiadas, graus e material da **Musguenta**.
-- A via **Dança com Loucos**, conquistada depois de 2023.
+- Extensão, grau, enfiadas e traçado da **Dança com Loucos**.
 - Coordenadas, município e em qual face fica cada via.
 - Fotos novas para redesenhar as linhas no padrão do site.
