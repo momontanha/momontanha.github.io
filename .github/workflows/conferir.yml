@@ -20,6 +20,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: sudo apt-get install -y poppler-utils
       - run: npm run pdfs:drive
       - run: npm run build:site
       - run: node scripts/testar-offline.mjs

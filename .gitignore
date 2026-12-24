@@ -5,3 +5,4 @@ dist/
 *.tmp.jpg
 # PDFs de croquis de terceiros, baixados do Drive no build (scripts/baixar-pdfs.mjs)
 public/croquis/*.pdf
+public/croquis/*/

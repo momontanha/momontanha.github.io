@@ -29,10 +29,21 @@ const falhar = (msg) => { console.error(`FALHOU: ${msg}`); process.exit(1); };
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
 const pagina = await contexto.newPage();
+let errosOffline = 0, offline = false;
+pagina.on('console', (m) => { if (m.type() === 'error') { console.log(`console ${m.type()}: ${m.text()}`); if (offline) errosOffline++; } });
 await pagina.goto(`${site}/croquiteca/pirai-do-sul/`);
 await pagina.evaluate(() => navigator.serviceWorker.ready);
 await pagina.reload();
 await pagina.evaluate(() => navigator.serviceWorker.ready);
+
+const [online] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
+const tamanhoOnline = (await readFile(await online.path())).length;
+if (tamanhoOnline !== bytes) falhar(`download com internet veio com ${tamanhoOnline} bytes`);
+console.log(`online: PDF baixado do site (${online.suggestedFilename()})`);
+if (await pagina.locator('a[href*="drive.google.com"]').count()) falhar('a página ainda tem link para o Drive');
+const nPaginas = await pagina.locator('.paginas-pdf img').count();
+if (!nPaginas) falhar('a página não mostra as páginas do PDF');
+console.log(`online: ${nPaginas} páginas do PDF na página`);
 
 const botao = pagina.locator('button[data-offline]');
 await botao.click();
@@ -44,13 +55,19 @@ if (noCache !== bytes) falhar(`PDF no cache com ${noCache} bytes (esperava ${byt
 
 // sem internet
 await new Promise((ok) => servidor.close(ok));
+offline = true;
 servidor.closeAllConnections?.();
 await pagina.goto(`${site}/croquiteca/pirai-do-sul/`);
 if (!(await pagina.locator('h1').innerText()).includes('Piraí')) falhar('página de Piraí não abriu offline');
 console.log('offline: página de Piraí abriu');
+const imgs = pagina.locator('.paginas-pdf img');
+for (let i = 0; i < await imgs.count(); i++) await imgs.nth(i).scrollIntoViewIfNeeded();
+const quebradas = await pagina.evaluate(() => [...document.querySelectorAll('.paginas-pdf img')].filter((im) => !im.complete || !im.naturalWidth).length);
+if (quebradas) falhar(`${quebradas} páginas do PDF não abriram offline`);
+console.log(`offline: as ${await imgs.count()} páginas do PDF aparecem`);
 
 const [download] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
-const caminho = await download.path();
+const caminho = await download.path().catch(async (e) => falhar(`download offline: ${e.message} (${await download.failure()}) url=${download.url().slice(0, 40)}`));
 const pdf = await readFile(caminho);
 if (pdf.length !== bytes || pdf.subarray(0, 5).toString() !== '%PDF-') falhar(`download offline veio com ${pdf.length} bytes`);
 console.log(`offline: PDF baixado (${download.suggestedFilename()}, ${(pdf.length / 1e6).toFixed(1)} MB)`);
@@ -60,5 +77,6 @@ const estado = await pagina.locator('button[data-slug="croquiteca-pirai-do-sul"]
 if (!estado.includes('Salvo')) falhar(`lista offline mostra "${estado}"`);
 console.log(`offline: lista mostra Piraí como "${estado.replace(/\s+/g, ' ')}"`);
 
+if (errosOffline) falhar(`${errosOffline} erros no console sem internet (arquivo que não foi salvo?)`);
 await navegador.close();
 console.log('tudo certo');

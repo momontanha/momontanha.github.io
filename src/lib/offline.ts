@@ -50,6 +50,18 @@ async function coletar(pagina: string): Promise<string[]> {
   for (const css of [...urls].filter((u) => /\.css(\?|$)/.test(u))) {
     try { fontes(await (await fetch(css)).text(), css); } catch {}
   }
+  // módulos que os scripts da página importam (ex.: o próprio offline.*.js); sem eles os botões não funcionam offline
+  const fila = [...urls].filter((u) => /\.m?js(\?|$)/.test(u));
+  while (fila.length) {
+    const js = fila.shift()!;
+    try {
+      const texto = await (await fetch(js)).text();
+      for (const m of texto.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+\.m?js)["']/g)) {
+        const u = mesmaOrigem(m[1], js);
+        if (u && !urls.has(u)) { urls.add(u); fila.push(u); }
+      }
+    } catch {}
+  }
   return [...urls];
 }
 
@@ -99,19 +111,24 @@ export async function removerCroqui(slug: string) {
 /** "0.2" vira "v0.2"; edições com data ("10/12/2026") ficam como estão. */
 export const rotuloVersao = (v: string) => (/^\d+(\.\d+)*$/.test(v) ? `v${v}` : v);
 
-/** Links [data-baixar-pdf]: se o PDF já está salvo no celular, entrega a cópia salva (funciona sem internet). */
+/** Links [data-baixar-pdf]: se o PDF está salvo no celular, entrega a cópia salva (o download nativo do Chrome
+ *  não passa pelo service worker e falha sem internet); senão, download normal do site. */
 export function ligarDownloadsPdf(raiz: ParentNode = document) {
+  const baixar = (href: string, nome: string) => {
+    const a = Object.assign(document.createElement('a'), { href, download: nome });
+    document.body.append(a);
+    a.click();
+    a.remove();
+  };
   raiz.querySelectorAll<HTMLAnchorElement>('a[data-baixar-pdf]').forEach((link) => {
     link.addEventListener('click', async (e) => {
       if (!('caches' in window)) return;
       e.preventDefault();
+      const nome = link.getAttribute('download') || '';
       const salvo = await caches.match(link.href, { ignoreSearch: true }).catch(() => undefined);
-      if (!salvo) { location.href = link.href; return; }
+      if (!salvo) return baixar(link.href, nome);
       const endereco = URL.createObjectURL(await salvo.blob());
-      const temporario = Object.assign(document.createElement('a'), { href: endereco, download: link.getAttribute('download') || '' });
-      document.body.append(temporario);
-      temporario.click();
-      temporario.remove();
+      baixar(endereco, nome);
       setTimeout(() => URL.revokeObjectURL(endereco), 60_000);
     });
   });

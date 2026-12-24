@@ -10,10 +10,6 @@ pdf:
   edicao: "10/12/2026"
   bytes: 40392993
   credito: "Croquis de Ed Padilha, organização de Willian Lacerda, divulgado pela @piraiescalada."
-links:
-  - rotulo: "Original no Google Drive"
-    url: "https://drive.google.com/file/d/1WoBuSpPBF5sSh_0ccXhXsxt-psUIG_Yj/view"
-    tipo: "drive"
 tags: ["corpo seco", "morro corpo seco", "pirai do sul"]
 wp_url: "https://momontanha.wordpress.com/2000/03/02/pirai-do-sul/"
 ---
