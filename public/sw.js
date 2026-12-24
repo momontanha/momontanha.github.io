@@ -6,7 +6,7 @@
  *   gravados pela página (src/lib/offline.ts); aqui só são lidos.
  * Ao mudar este arquivo, suba VERSAO para renovar a casca do app.
  */
-const VERSAO = 'v3';
+const VERSAO = 'v4';
 const BASE = new URL(self.registration.scope).pathname;
 const CACHE_APP = `momontanha-app-${VERSAO}`;
 const CACHE_RUNTIME = 'momontanha-runtime';
@@ -33,6 +33,18 @@ async function precache() {
       for (const m of texto.matchAll(/url\(["']?([^"')]+\.woff2)["']?\)/g)) {
         const u = new URL(m[1], css);
         if (/latin/.test(u.pathname)) arquivos.add(u.href);
+      }
+    } catch {}
+  }
+  // módulos importados pelos scripts das páginas (os botões de salvar dependem deles)
+  const fila = [...arquivos].filter((u) => u.endsWith('.js'));
+  while (fila.length) {
+    const js = fila.shift();
+    try {
+      const texto = await (await fetch(js)).text();
+      for (const m of texto.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+\.m?js)["']/g)) {
+        const u = new URL(m[1], js);
+        if (u.origin === self.location.origin && !arquivos.has(u.href)) { arquivos.add(u.href); fila.push(u.href); }
       }
     } catch {}
   }

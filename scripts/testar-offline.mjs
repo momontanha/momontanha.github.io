@@ -29,7 +29,8 @@ const falhar = (msg) => { console.error(`FALHOU: ${msg}`); process.exit(1); };
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
 const pagina = await contexto.newPage();
-pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`console ${m.type()}: ${m.text()}`); });
+let errosOffline = 0, offline = false;
+pagina.on('console', (m) => { if (m.type() === 'error') { console.log(`console ${m.type()}: ${m.text()}`); if (offline) errosOffline++; } });
 await pagina.goto(`${site}/croquiteca/pirai-do-sul/`);
 await pagina.evaluate(() => navigator.serviceWorker.ready);
 await pagina.reload();
@@ -54,6 +55,7 @@ if (noCache !== bytes) falhar(`PDF no cache com ${noCache} bytes (esperava ${byt
 
 // sem internet
 await new Promise((ok) => servidor.close(ok));
+offline = true;
 servidor.closeAllConnections?.();
 await pagina.goto(`${site}/croquiteca/pirai-do-sul/`);
 if (!(await pagina.locator('h1').innerText()).includes('Piraí')) falhar('página de Piraí não abriu offline');
@@ -75,5 +77,6 @@ const estado = await pagina.locator('button[data-slug="croquiteca-pirai-do-sul"]
 if (!estado.includes('Salvo')) falhar(`lista offline mostra "${estado}"`);
 console.log(`offline: lista mostra Piraí como "${estado.replace(/\s+/g, ' ')}"`);
 
+if (errosOffline) falhar(`${errosOffline} erros no console sem internet (arquivo que não foi salvo?)`);
 await navegador.close();
 console.log('tudo certo');

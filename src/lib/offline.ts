@@ -50,6 +50,18 @@ async function coletar(pagina: string): Promise<string[]> {
   for (const css of [...urls].filter((u) => /\.css(\?|$)/.test(u))) {
     try { fontes(await (await fetch(css)).text(), css); } catch {}
   }
+  // módulos que os scripts da página importam (ex.: o próprio offline.*.js); sem eles os botões não funcionam offline
+  const fila = [...urls].filter((u) => /\.m?js(\?|$)/.test(u));
+  while (fila.length) {
+    const js = fila.shift()!;
+    try {
+      const texto = await (await fetch(js)).text();
+      for (const m of texto.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+\.m?js)["']/g)) {
+        const u = mesmaOrigem(m[1], js);
+        if (u && !urls.has(u)) { urls.add(u); fila.push(u); }
+      }
+    } catch {}
+  }
   return [...urls];
 }
 
