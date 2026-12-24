@@ -99,19 +99,24 @@ export async function removerCroqui(slug: string) {
 /** "0.2" vira "v0.2"; edições com data ("10/12/2026") ficam como estão. */
 export const rotuloVersao = (v: string) => (/^\d+(\.\d+)*$/.test(v) ? `v${v}` : v);
 
-/** Links [data-baixar-pdf]: com internet, download normal do site; sem internet, entrega a cópia salva no celular. */
+/** Links [data-baixar-pdf]: se o PDF está salvo no celular, entrega a cópia salva (o download nativo do Chrome
+ *  não passa pelo service worker e falha sem internet); senão, download normal do site. */
 export function ligarDownloadsPdf(raiz: ParentNode = document) {
+  const baixar = (href: string, nome: string) => {
+    const a = Object.assign(document.createElement('a'), { href, download: nome });
+    document.body.append(a);
+    a.click();
+    a.remove();
+  };
   raiz.querySelectorAll<HTMLAnchorElement>('a[data-baixar-pdf]').forEach((link) => {
     link.addEventListener('click', async (e) => {
-      if (navigator.onLine || !('caches' in window)) return;
+      if (!('caches' in window)) return;
       e.preventDefault();
+      const nome = link.getAttribute('download') || '';
       const salvo = await caches.match(link.href, { ignoreSearch: true }).catch(() => undefined);
-      if (!salvo) { alert('Sem internet, e este PDF ainda não foi salvo no celular.'); return; }
+      if (!salvo) return baixar(link.href, nome);
       const endereco = URL.createObjectURL(await salvo.blob());
-      const temporario = Object.assign(document.createElement('a'), { href: endereco, download: link.getAttribute('download') || '' });
-      document.body.append(temporario);
-      temporario.click();
-      temporario.remove();
+      baixar(endereco, nome);
       setTimeout(() => URL.revokeObjectURL(endereco), 60_000);
     });
   });

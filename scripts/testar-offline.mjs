@@ -64,8 +64,6 @@ const quebradas = await pagina.evaluate(() => [...document.querySelectorAll('.pa
 if (quebradas) falhar(`${quebradas} páginas do PDF não abriram offline`);
 console.log(`offline: as ${await imgs.count()} páginas do PDF aparecem`);
 
-// servidor já está fora do ar; o navegador do teste não percebe, então avisamos a página (navigator.onLine = false)
-await pagina.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
 const [download] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
 const caminho = await download.path().catch(async (e) => falhar(`download offline: ${e.message} (${await download.failure()}) url=${download.url().slice(0, 40)}`));
 const pdf = await readFile(caminho);
