@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const site = 'https://momontanha.github.io';
+const b = await chromium.launch();
+const c = await b.newContext({ viewport: { width: 390, height: 844 } });
+const p = await c.newPage();
+p.on('console', (m) => console.log('console:', m.type(), m.text()));
+p.on('requestfailed', (r) => console.log('falhou:', r.url(), r.failure()?.errorText));
+await p.goto(`${site}/croquiteca/pirai-do-sul/`);
+await p.evaluate(() => navigator.serviceWorker.ready);
+await p.reload();
+console.log('quota', await p.evaluate(async () => JSON.stringify(await navigator.storage.estimate())));
+await p.locator('button[data-offline]').click();
+await p.waitForFunction(() => ['salvo', 'erro'].includes(document.querySelector('button[data-offline]')?.dataset.estado), null, { timeout: 240000 });
+console.log('resultado:', (await p.locator('button[data-offline]').innerText()).replace(/\s+/g, ' '));
+console.log('pdf no cache:', await p.evaluate(async () => (await (await caches.match('/croquis/guia-pirai-do-sul-2026-12-10.pdf'))?.blob())?.size));
+await b.close();
