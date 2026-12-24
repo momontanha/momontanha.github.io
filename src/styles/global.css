@@ -87,6 +87,9 @@ main { padding: 1.5rem max(1rem, calc((100% - var(--largura)) / 2)) 3rem; }
 .botao small { font-weight: 400; opacity: 0.8; font-size: 0.75rem; }
 .botao.guia { background: var(--destaque); }
 .botao.secundario { background: var(--superficie); color: var(--titulo) !important; border: 1px solid var(--titulo); }
+.botao-offline { border: 1px solid var(--titulo); font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
+.botao-offline[data-estado='salvo'] { background: #2e7d4f; color: #fff !important; border-color: #2e7d4f; }
+.botao-offline[data-estado='velho'] { background: var(--destaque); color: #fff !important; border-color: var(--destaque); }
 
 .aviso { border-left: 4px solid var(--destaque); background: var(--aviso-fundo); padding: 0.7rem 1rem; border-radius: 4px; margin: 1rem 0; }
 .busca { background: var(--superficie); color: var(--tinta); width: 100%; max-width: 28rem; padding: 0.6rem 0.8rem; font-size: 1rem; border: 1px solid var(--linha); border-radius: 8px; margin: 0.5rem 0 1.5rem; }

@@ -27,7 +27,14 @@ riscadas, e o Claude transforma em arquivos aqui.
   `localStorage`. Quando a `versao` do croqui muda, o botão vira "Atualizar offline".
 - `src/pages/offline.astro`: instalar o app + lista dos croquis próprios (salvar, abrir, PDF, remover).
   Croquis da croquiteca que estão no Drive ou em sites de guias não funcionam offline.
+- **PDFs de terceiros na croquiteca** (ex.: Piraí do Sul): campo `pdf` do verbete (`arquivo`, `rotulo`, `nome` ao baixar,
+  `edicao`, `bytes`, `credito`). O PDF fica no Drive do Leandro (link público, grande demais para o git) e é baixado para
+  `public/croquis/` no build por `scripts/baixar-pdfs.mjs`, a partir de `scripts/pdfs-do-drive.json` (id do Drive e tamanho
+  exato; o build falha se o Drive devolver outra coisa). O verbete ganha "Baixar PDF" (`data-baixar-pdf`: com o PDF salvo,
+  entrega a cópia do celular) e "Salvar no celular" (cache `momontanha-croqui-croquiteca-<slug>`), e entra em `/offline/`.
+  PDF novo: subir no Drive, trocar id/`bytes`/`arquivo` no JSON e `edicao` no verbete (vira "Atualizar offline"). Sempre com crédito.
 - Testar: build, servir `dist/` em `localhost`, salvar um croqui, derrubar o servidor e reabrir a página.
+  `node scripts/testar-offline.mjs` faz isso com Piraí do Sul (roda em todo PR, workflow `conferir.yml`).
 
 ## Comandos
 - `npm run build` — site + PDFs em `dist/` (PDFs em `dist/pdf/`).
@@ -108,7 +115,7 @@ Antes de adicionar foto nova, reduzir para no máximo 1600 px e JPEG qualidade ~
 - Verbete novo: arquivo em `src/content/croquiteca/` com `regiao` de uma das regiões existentes
   (Anhangava, Serra do Ibitiraquire, Serra do Marumbi, São Luiz do Purunã, Campos Gerais, Lapa, Serra do Quiriri, Litoral).
 - Escrever um parágrafo com acesso e o que tem no setor: é esse texto que faz a página aparecer no Google.
-- Croquis livres podem ir como PDF em `public/croquis/` (`tipo: pdf`); pagos, só link de compra.
+- Croquis livres podem ir como PDF servido pelo site (campo `pdf`, ver PWA acima); pagos, só link de compra.
 
 ## Git
 Trabalhar em branch, abrir PR para `main` e fazer squash merge. O merge na `main` publica o site.

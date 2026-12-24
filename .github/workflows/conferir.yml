@@ -1,0 +1,25 @@
+name: Conferir PR
+
+# Em cada PR: baixa os PDFs do Drive, monta o site (sem gerar os PDFs dos croquis próprios)
+# e testa o app offline (salvar Piraí do Sul, abrir e baixar o PDF sem internet).
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run pdfs:drive
+      - run: npm run build:site
+      - run: node scripts/testar-offline.mjs
