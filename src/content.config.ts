@@ -34,6 +34,19 @@ const croquiteca = defineCollection({
       links: z
         .array(z.object({ rotulo: z.string(), url: z.string().url(), tipo: tipoLink }))
         .default([]),
+      /** PDF de croqui de terceiros servido pelo site (baixar e salvar offline). O arquivo vem do Drive no build:
+       *  listar em scripts/pdfs-do-drive.json. `edicao` muda quando sai PDF novo (vira "Atualizar offline"). */
+      pdf: z
+        .object({
+          arquivo: z.string(),
+          rotulo: z.string(),
+          /** nome do arquivo ao baixar no celular */
+          nome: z.string(),
+          edicao: z.string(),
+          bytes: z.number().int(),
+          credito: z.string(),
+        })
+        .optional(),
       tags: z.array(z.string()).default([]),
       atualizado: z.coerce.date().optional(),
       wp_url: z.string().url().optional(),

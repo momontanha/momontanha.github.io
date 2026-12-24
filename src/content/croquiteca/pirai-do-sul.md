@@ -3,15 +3,22 @@ nome: "Piraí do Sul"
 regiao: "Campos Gerais"
 tipo: "esportiva"
 capa: "../../assets/wp/2022/01/lce_1673.jpg"
+pdf:
+  arquivo: "guia-pirai-do-sul-2026-12-10.pdf"
+  rotulo: "Guia de croquis 2026 (todos os setores)"
+  nome: "Guia Piraí do Sul (10-12-2026).pdf"
+  edicao: "10/12/2026"
+  bytes: 40392993
+  credito: "Croquis de Ed Padilha, organização de Willian Lacerda, divulgado pela @piraiescalada."
 links:
-  - rotulo: "Guia de croquis 2026 (todos os setores)"
+  - rotulo: "Original no Google Drive"
     url: "https://drive.google.com/file/d/1WoBuSpPBF5sSh_0ccXhXsxt-psUIG_Yj/view"
     tipo: "drive"
 tags: ["corpo seco", "morro corpo seco", "pirai do sul"]
 wp_url: "https://momontanha.wordpress.com/2000/03/02/pirai-do-sul/"
 ---
 
-**Croquis:** guia com todos os setores, edição de dezembro de 2026. Croquis de Ed Padilha, organização de Willian Lacerda, divulgado pela [@piraiescalada](https://www.instagram.com/piraiescalada/).
+**Croquis:** guia com todos os setores, edição de 10/12/2026, para baixar ou salvar no celular e abrir sem internet. Croquis de Ed Padilha, organização de Willian Lacerda, divulgado pela [@piraiescalada](https://www.instagram.com/piraiescalada/).
 
 ## Setor Corpo Seco e Torre dos Ventos
 

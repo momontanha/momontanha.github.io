@@ -1,12 +1,12 @@
 /*
  * Service worker do Momontanha: deixa o site instalável e usável offline.
  * - Páginas: rede primeiro; sem internet, usa a cópia salva; sem cópia, mostra /offline/.
- * - Arquivos (CSS, JS, fotos, fontes, PDFs): cópia salva primeiro; senão rede (e guarda).
+ * - Arquivos (CSS, JS, fotos, fontes, PDFs): cópia salva primeiro; senão rede (e guarda, menos PDFs).
  * - Croquis salvos pelo botão "Salvar no celular" ficam em caches próprios (momontanha-croqui-<slug>),
  *   gravados pela página (src/lib/offline.ts); aqui só são lidos.
  * Ao mudar este arquivo, suba VERSAO para renovar a casca do app.
  */
-const VERSAO = 'v1';
+const VERSAO = 'v2';
 const BASE = new URL(self.registration.scope).pathname;
 const CACHE_APP = `momontanha-app-${VERSAO}`;
 const CACHE_RUNTIME = 'momontanha-runtime';
@@ -60,7 +60,7 @@ async function paginaRedePrimeiro(e) {
   const req = e.request;
   try {
     const resposta = await fetch(req);
-    if (resposta.ok) e.waitUntil(guardar(req, resposta.clone()));
+    if (resposta.ok && !new URL(req.url).pathname.endsWith('.pdf')) e.waitUntil(guardar(req, resposta.clone()));
     return resposta;
   } catch {
     return (await caches.match(req, { ignoreSearch: true }))
@@ -75,7 +75,9 @@ async function arquivoCachePrimeiro(e) {
   if (salvo) return salvo;
   try {
     const resposta = await fetch(req);
-    if (resposta.ok && resposta.type === 'basic' && resposta.status === 200) e.waitUntil(guardar(req, resposta.clone()));
+    // PDFs não entram no cache automático (são grandes): ficam salvos pelo botão "Salvar no celular"
+    const pdf = new URL(req.url).pathname.endsWith('.pdf');
+    if (!pdf && resposta.ok && resposta.type === 'basic' && resposta.status === 200) e.waitUntil(guardar(req, resposta.clone()));
     return resposta;
   } catch {
     return new Response('', { status: 504 });

@@ -2,8 +2,11 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import { url, dataBR } from '../lib/util';
+import { tamanho as tamanhoPdf } from '../lib/offline';
 
 const croquis = (await getCollection('croquis', (c) => !c.data.rascunho)).sort((a, b) => a.data.setor.localeCompare(b.data.setor));
+// verbetes da croquiteca com PDF servido pelo site (croquis de terceiros, com crédito)
+const comPdf = (await getCollection('croquiteca', (v) => !!v.data.pdf)).sort((a, b) => a.data.nome.localeCompare(b.data.nome));
 ---
 <Base titulo="Croquis offline" descricao="Instale o Momontanha no celular e salve os croquis para abrir sem internet, no setor.">
   <div class="pagina-offline">
@@ -47,12 +50,42 @@ const croquis = (await getCollection('croquis', (c) => !c.data.rascunho)).sort((
           );
         })}
       </ul>
+      {comPdf.length > 0 && (
+        <>
+          <h3>Da croquiteca</h3>
+          <ul class="lista-offline">
+            {comPdf.map((v) => {
+              const pdf = v.data.pdf!;
+              const pagina = url(`/croquiteca/${v.id}/`);
+              const arquivo = url(`/croquis/${pdf.arquivo}`);
+              const slug = `croquiteca-${v.id}`;
+              return (
+                <li class="cartao-offline">
+                  <div class="co-texto">
+                    <a class="co-nome" href={pagina}>{v.data.nome}</a>
+                    <span class="meta">{v.data.regiao} · edição {pdf.edicao} · PDF de {tamanhoPdf(pdf.bytes)}</span>
+                    <span class="meta">{pdf.credito}</span>
+                  </div>
+                  <div class="co-acoes">
+                    <button type="button" class="botao" data-offline data-ao-salvo="nada" data-slug={slug} data-titulo={v.data.nome} data-versao={pdf.edicao} data-pagina={pagina} data-pdf={arquivo}>
+                      <span class="rotulo">Salvar no celular</span><small>para usar offline</small>
+                    </button>
+                    <a class="botao secundario" href={pagina}>Abrir<small>acesso e infos</small></a>
+                    <a class="botao secundario" href={arquivo} download={pdf.nome} data-baixar-pdf>PDF<small>baixar</small></a>
+                    <button type="button" class="botao secundario remover" data-remover={slug} hidden>Remover<small>do celular</small></button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
       <p class="meta" data-espaco></p>
-      <p class="aviso">Os croquis da <a href={url('/croquiteca/')}>croquiteca</a> que estão no Google Drive ou em sites de guias precisam de internet. Os croquis próprios do Momontanha funcionam offline.</p>
+      <p class="aviso">Os croquis da <a href={url('/croquiteca/')}>croquiteca</a> que estão no Google Drive ou em sites de guias precisam de internet. Os croquis próprios do Momontanha e os da lista acima funcionam offline.</p>
     </section>
   </div>
   <script>
-    import { ligarBotoesOffline, removerCroqui, salvo, tamanho, lerSalvos } from '../lib/offline';
+    import { ligarBotoesOffline, ligarDownloadsPdf, removerCroqui, salvo, tamanho, lerSalvos } from '../lib/offline';
 
     // instalar
     const botaoInstalar = document.querySelector<HTMLButtonElement>('[data-instalar]')!;
@@ -83,6 +116,7 @@ const croquis = (await getCollection('croquis', (c) => !c.data.rascunho)).sort((
       location.reload();
     }));
     ligarBotoesOffline();
+    ligarDownloadsPdf();
     atualizarRemover();
   </script>
 </Base>
@@ -95,6 +129,7 @@ const croquis = (await getCollection('croquis', (c) => !c.data.rascunho)).sort((
   .instalar p { margin: 0.3rem 0; }
   .lista-offline { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: 0.8rem; }
   .cartao-offline { background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 1rem 1.1rem; display: grid; gap: 0.7rem; }
+  .co-texto { display: grid; gap: 0.15rem; }
   .co-nome { font-family: 'Barlow Condensed', 'Arial Narrow', system-ui, sans-serif; font-weight: 700; font-size: 1.5rem; text-transform: uppercase; text-decoration: none; color: var(--titulo); display: block; line-height: 1.1; }
   .co-acoes { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .co-acoes .botao { padding: 0.45rem 0.8rem; }

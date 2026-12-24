@@ -96,6 +96,27 @@ export async function removerCroqui(slug: string) {
   const todos = lerSalvos(); delete todos[slug]; gravarSalvos(todos);
 }
 
+/** "0.2" vira "v0.2"; edições com data ("10/12/2026") ficam como estão. */
+export const rotuloVersao = (v: string) => (/^\d+(\.\d+)*$/.test(v) ? `v${v}` : v);
+
+/** Links [data-baixar-pdf]: se o PDF já está salvo no celular, entrega a cópia salva (funciona sem internet). */
+export function ligarDownloadsPdf(raiz: ParentNode = document) {
+  raiz.querySelectorAll<HTMLAnchorElement>('a[data-baixar-pdf]').forEach((link) => {
+    link.addEventListener('click', async (e) => {
+      if (!('caches' in window)) return;
+      e.preventDefault();
+      const salvo = await caches.match(link.href, { ignoreSearch: true }).catch(() => undefined);
+      if (!salvo) { location.href = link.href; return; }
+      const endereco = URL.createObjectURL(await salvo.blob());
+      const temporario = Object.assign(document.createElement('a'), { href: endereco, download: link.getAttribute('download') || '' });
+      document.body.append(temporario);
+      temporario.click();
+      temporario.remove();
+      setTimeout(() => URL.revokeObjectURL(endereco), 60_000);
+    });
+  });
+}
+
 export const tamanho = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1).replace('.', ',')} MB` : `${Math.round(b / 1e3)} KB`);
 
 /** Liga os botões [data-offline] (página do croqui e lista offline). */
@@ -112,8 +133,8 @@ export function ligarBotoesOffline(raiz: ParentNode = document) {
     const atualizar = async () => {
       const s = await salvo(info.slug);
       if (!s) mostrar('Salvar no celular', 'para usar offline', 'livre');
-      else if (s.versao !== info.versao) mostrar('Atualizar offline', `salvo v${s.versao} → v${info.versao}`, 'velho');
-      else mostrar('Salvo no celular ✓', `v${s.versao} · ${tamanho(s.bytes)}`, 'salvo');
+      else if (s.versao !== info.versao) mostrar('Atualizar offline', `salvo ${rotuloVersao(s.versao)} → ${rotuloVersao(info.versao)}`, 'velho');
+      else mostrar('Salvo no celular ✓', `${rotuloVersao(s.versao)} · ${tamanho(s.bytes)}`, 'salvo');
       botao.dispatchEvent(new CustomEvent('offline-mudou', { bubbles: true }));
     };
     await atualizar();

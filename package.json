@@ -5,10 +5,11 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/gerar-pdfs.mjs",
+    "build": "node scripts/baixar-pdfs.mjs && astro build && node scripts/gerar-pdfs.mjs",
     "build:site": "astro build",
     "pdfs": "node scripts/gerar-pdfs.mjs",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "pdfs:drive": "node scripts/baixar-pdfs.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
