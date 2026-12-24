@@ -99,14 +99,14 @@ export async function removerCroqui(slug: string) {
 /** "0.2" vira "v0.2"; edições com data ("10/12/2026") ficam como estão. */
 export const rotuloVersao = (v: string) => (/^\d+(\.\d+)*$/.test(v) ? `v${v}` : v);
 
-/** Links [data-baixar-pdf]: se o PDF já está salvo no celular, entrega a cópia salva (funciona sem internet). */
+/** Links [data-baixar-pdf]: com internet, download normal do site; sem internet, entrega a cópia salva no celular. */
 export function ligarDownloadsPdf(raiz: ParentNode = document) {
   raiz.querySelectorAll<HTMLAnchorElement>('a[data-baixar-pdf]').forEach((link) => {
     link.addEventListener('click', async (e) => {
-      if (!('caches' in window)) return;
+      if (navigator.onLine || !('caches' in window)) return;
       e.preventDefault();
       const salvo = await caches.match(link.href, { ignoreSearch: true }).catch(() => undefined);
-      if (!salvo) { location.href = link.href; return; }
+      if (!salvo) { alert('Sem internet, e este PDF ainda não foi salvo no celular.'); return; }
       const endereco = URL.createObjectURL(await salvo.blob());
       const temporario = Object.assign(document.createElement('a'), { href: endereco, download: link.getAttribute('download') || '' });
       document.body.append(temporario);

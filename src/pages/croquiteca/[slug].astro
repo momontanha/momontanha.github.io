@@ -4,6 +4,7 @@ import { Image, getImage } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
 import { url, ROTULO_LINK } from '../../lib/util';
 import { tamanho } from '../../lib/offline';
+import { readFileSync } from 'node:fs';
 
 export async function getStaticPaths() {
   const verbetes = await getCollection('croquiteca');
@@ -13,6 +14,12 @@ const { verbete } = Astro.props;
 const { Content } = await render(verbete);
 const { nome, regiao, tipo, capa, links, coordenadas, croqui, pdf } = verbete.data;
 const pdfLocal = pdf ? url(`/croquis/${pdf.arquivo}`) : undefined;
+// páginas do PDF em imagem, geradas no build por scripts/baixar-pdfs.mjs (sem elas, a seção não aparece)
+const pastaPaginas = pdf ? pdf.arquivo.replace(/\.pdf$/, '') : '';
+let paginas: { arquivo: string; largura: number; altura: number }[] = [];
+if (pdf) {
+  try { paginas = JSON.parse(readFileSync(`public/croquis/${pastaPaginas}/paginas.json`, 'utf8')).paginas; } catch {}
+}
 const proprio = croqui ? await getEntry('croquis', croqui) : undefined;
 const og = capa ? (await getImage({ src: capa, width: 1200 })).src : undefined;
 const descricao = `Croqui de escalada ${nome} (${regiao}, PR) — ${tipo}. Acesso, croquis e links na croquiteca do Momontanha.`;
@@ -28,7 +35,7 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
         <li><a class="botao" href={url(`/croquis/${proprio.id}/`)}>Croqui {proprio.data.setor}<small>versão {proprio.data.versao} · web e PDF</small></a></li>
       )}
       {pdf && (
-        <li><a class="botao" href={pdfLocal} download={pdf.nome} data-baixar-pdf>{pdf.rotulo}<small>Baixar PDF · edição {pdf.edicao} · {tamanho(pdf.bytes)}</small></a></li>
+        <li><a class="botao" href={pdfLocal} download={pdf.nome} data-baixar-pdf>Baixar PDF<small>{pdf.rotulo} · edição {pdf.edicao} · {tamanho(pdf.bytes)}</small></a></li>
       )}
       {pdf && (
         <li>
@@ -37,6 +44,9 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
           </button>
         </li>
       )}
+      {paginas.length > 0 && (
+        <li><a class="botao secundario" href="#croquis">Ver os croquis<small>{paginas.length} páginas aqui no site</small></a></li>
+      )}
       {links.map((l) => (
         <li><a class={`botao ${l.tipo === 'guia' ? 'guia' : (l.tipo === 'drive' || l.tipo === 'pdf') && !pdf ? '' : 'secundario'}`} href={l.url} target="_blank" rel="noopener">{l.rotulo}<small>{ROTULO_LINK[l.tipo]}</small></a></li>
       ))}
@@ -44,6 +54,20 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
     </ul>
     {pdf && <p class="credito-pdf meta">{pdf.credito}</p>}
     <Content />
+    {paginas.length > 0 && (
+      <section class="paginas-pdf" id="croquis">
+        <h2>Croquis</h2>
+        <p class="meta">{pdf!.rotulo}, edição {pdf!.edicao}. {pdf!.credito} Toque numa página para abrir em tela cheia e dar zoom.</p>
+        {paginas.map((p, i) => (
+          <figure>
+            <a href={url(`/croquis/${pastaPaginas}/${p.arquivo}`)}>
+              <img src={url(`/croquis/${pastaPaginas}/${p.arquivo}`)} width={p.largura} height={p.altura} alt={`${nome}: página ${i + 1} do guia de croquis`} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
+            </a>
+            <figcaption>{i + 1} / {paginas.length}</figcaption>
+          </figure>
+        ))}
+      </section>
+    )}
   </div>
   {pdf && (
     <script>
@@ -56,4 +80,8 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
 
 <style>
   .credito-pdf { margin-top: -0.4rem; }
+  .paginas-pdf { margin-top: 2.4rem; }
+  .paginas-pdf figure { margin: 0 0 1rem; }
+  .paginas-pdf img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--linha); background: #fff; }
+  .paginas-pdf figcaption { font-size: 0.75rem; text-align: center; opacity: 0.7; margin-top: 0.2rem; }
 </style>

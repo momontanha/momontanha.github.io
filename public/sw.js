@@ -6,7 +6,7 @@
  *   gravados pela página (src/lib/offline.ts); aqui só são lidos.
  * Ao mudar este arquivo, suba VERSAO para renovar a casca do app.
  */
-const VERSAO = 'v2';
+const VERSAO = 'v3';
 const BASE = new URL(self.registration.scope).pathname;
 const CACHE_APP = `momontanha-app-${VERSAO}`;
 const CACHE_RUNTIME = 'momontanha-runtime';

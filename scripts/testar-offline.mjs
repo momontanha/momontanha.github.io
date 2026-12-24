@@ -34,6 +34,15 @@ await pagina.evaluate(() => navigator.serviceWorker.ready);
 await pagina.reload();
 await pagina.evaluate(() => navigator.serviceWorker.ready);
 
+const [online] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
+const tamanhoOnline = (await readFile(await online.path())).length;
+if (tamanhoOnline !== bytes) falhar(`download com internet veio com ${tamanhoOnline} bytes`);
+console.log(`online: PDF baixado do site (${online.suggestedFilename()})`);
+if (await pagina.locator('a[href*="drive.google.com"]').count()) falhar('a página ainda tem link para o Drive');
+const nPaginas = await pagina.locator('.paginas-pdf img').count();
+if (!nPaginas) falhar('a página não mostra as páginas do PDF');
+console.log(`online: ${nPaginas} páginas do PDF na página`);
+
 const botao = pagina.locator('button[data-offline]');
 await botao.click();
 await pagina.waitForFunction(() => document.querySelector('button[data-offline]')?.dataset.estado === 'salvo', null, { timeout: 180_000 })
@@ -48,13 +57,20 @@ servidor.closeAllConnections?.();
 await pagina.goto(`${site}/croquiteca/pirai-do-sul/`);
 if (!(await pagina.locator('h1').innerText()).includes('Piraí')) falhar('página de Piraí não abriu offline');
 console.log('offline: página de Piraí abriu');
+const imgs = pagina.locator('.paginas-pdf img');
+for (let i = 0; i < await imgs.count(); i++) await imgs.nth(i).scrollIntoViewIfNeeded();
+const quebradas = await pagina.evaluate(() => [...document.querySelectorAll('.paginas-pdf img')].filter((im) => !im.complete || !im.naturalWidth).length);
+if (quebradas) falhar(`${quebradas} páginas do PDF não abriram offline`);
+console.log(`offline: as ${await imgs.count()} páginas do PDF aparecem`);
 
+await contexto.setOffline(true); // o botão usa a cópia salva quando o celular está sem internet
 const [download] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
 const caminho = await download.path();
 const pdf = await readFile(caminho);
 if (pdf.length !== bytes || pdf.subarray(0, 5).toString() !== '%PDF-') falhar(`download offline veio com ${pdf.length} bytes`);
 console.log(`offline: PDF baixado (${download.suggestedFilename()}, ${(pdf.length / 1e6).toFixed(1)} MB)`);
 
+await contexto.setOffline(false);
 await pagina.goto(`${site}/offline/`);
 const estado = await pagina.locator('button[data-slug="croquiteca-pirai-do-sul"]').innerText();
 if (!estado.includes('Salvo')) falhar(`lista offline mostra "${estado}"`);
