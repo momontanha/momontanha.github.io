@@ -29,6 +29,7 @@ const falhar = (msg) => { console.error(`FALHOU: ${msg}`); process.exit(1); };
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({ acceptDownloads: true, viewport: { width: 390, height: 844 } });
 const pagina = await contexto.newPage();
+pagina.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log(`console ${m.type()}: ${m.text()}`); });
 await pagina.goto(`${site}/croquiteca/pirai-do-sul/`);
 await pagina.evaluate(() => navigator.serviceWorker.ready);
 await pagina.reload();
@@ -66,7 +67,7 @@ console.log(`offline: as ${await imgs.count()} páginas do PDF aparecem`);
 // servidor já está fora do ar; o navegador do teste não percebe, então avisamos a página (navigator.onLine = false)
 await pagina.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
 const [download] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
-const caminho = await download.path();
+const caminho = await download.path().catch(async (e) => falhar(`download offline: ${e.message} (${await download.failure()}) url=${download.url().slice(0, 40)}`));
 const pdf = await readFile(caminho);
 if (pdf.length !== bytes || pdf.subarray(0, 5).toString() !== '%PDF-') falhar(`download offline veio com ${pdf.length} bytes`);
 console.log(`offline: PDF baixado (${download.suggestedFilename()}, ${(pdf.length / 1e6).toFixed(1)} MB)`);
