@@ -63,14 +63,14 @@ const quebradas = await pagina.evaluate(() => [...document.querySelectorAll('.pa
 if (quebradas) falhar(`${quebradas} páginas do PDF não abriram offline`);
 console.log(`offline: as ${await imgs.count()} páginas do PDF aparecem`);
 
-await contexto.setOffline(true); // o botão usa a cópia salva quando o celular está sem internet
+// servidor já está fora do ar; o navegador do teste não percebe, então avisamos a página (navigator.onLine = false)
+await pagina.evaluate(() => Object.defineProperty(navigator, 'onLine', { get: () => false }));
 const [download] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
 const caminho = await download.path();
 const pdf = await readFile(caminho);
 if (pdf.length !== bytes || pdf.subarray(0, 5).toString() !== '%PDF-') falhar(`download offline veio com ${pdf.length} bytes`);
 console.log(`offline: PDF baixado (${download.suggestedFilename()}, ${(pdf.length / 1e6).toFixed(1)} MB)`);
 
-await contexto.setOffline(false);
 await pagina.goto(`${site}/offline/`);
 const estado = await pagina.locator('button[data-slug="croquiteca-pirai-do-sul"]').innerText();
 if (!estado.includes('Salvo')) falhar(`lista offline mostra "${estado}"`);
