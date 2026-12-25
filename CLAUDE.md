@@ -31,7 +31,8 @@ riscadas, e o Claude transforma em arquivos aqui.
   `edicao`, `bytes`, `credito`). O PDF fica no Drive do Leandro (link público, grande demais para o git) e é baixado para
   `public/croquis/` no build por `scripts/baixar-pdfs.mjs`, a partir de `scripts/pdfs-do-drive.json` (id do Drive e tamanho
   exato; o build falha se o Drive devolver outra coisa). O mesmo script vira cada página do PDF em JPEG (`pdftoppm`, pacote
-  poppler-utils) em `public/croquis/<nome>/`, e o verbete mostra as páginas na seção "Croquis" (salvas offline junto). O verbete ganha "Baixar PDF" (`data-baixar-pdf`: com o PDF salvo,
+  poppler-utils) em `public/croquis/<nome>/`, e o verbete mostra as páginas na seção "Croquis" (salvas offline junto). O texto de cada página (`pdftotext`, `texto.json`) vai embutido
+  na página e alimenta a caixa "Buscar nos croquis" (via, setor, grau; funciona offline; resultado leva a `#p-<n>`). O verbete ganha "Baixar PDF" (`data-baixar-pdf`: com o PDF salvo,
   entrega a cópia do celular) e "Salvar no celular" (cache `momontanha-croqui-croquiteca-<slug>`), e entra em `/offline/`.
   PDF novo: subir no Drive, trocar id/`bytes`/`arquivo` no JSON e `edicao` no verbete (vira "Atualizar offline"). Sempre com crédito.
 - Testar: build, servir `dist/` em `localhost`, salvar um croqui, derrubar o servidor e reabrir a página.

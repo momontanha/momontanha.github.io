@@ -66,6 +66,18 @@ const quebradas = await pagina.evaluate(() => [...document.querySelectorAll('.pa
 if (quebradas) falhar(`${quebradas} páginas do PDF não abriram offline`);
 console.log(`offline: as ${await imgs.count()} páginas do PDF aparecem`);
 
+// busca por nome de via, sem internet
+await pagina.goto(`${site}/croquiteca/pirai-do-sul/#busca`);
+await pagina.locator('#campo-busca').fill('equilibrista');
+const resultado = pagina.locator('[data-busca-resultados] a').first();
+await resultado.waitFor({ timeout: 5000 }).catch(() => falhar('a busca por "equilibrista" não achou nada'));
+const textoResultado = (await resultado.innerText()).replace(/\s+/g, ' ');
+if (!/equilibrista/i.test(textoResultado)) falhar(`resultado da busca estranho: ${textoResultado}`);
+await resultado.click();
+const alvo = new URL(pagina.url()).hash;
+if (!/^#p-\d+$/.test(alvo) || !(await pagina.locator(alvo).isVisible())) falhar(`o resultado não levou à página do croqui (${alvo})`);
+console.log(`offline: busca "equilibrista" → ${textoResultado} (${alvo})`);
+
 const [download] = await Promise.all([pagina.waitForEvent('download'), pagina.locator('a[data-baixar-pdf]').click()]);
 const caminho = await download.path().catch(async (e) => falhar(`download offline: ${e.message} (${await download.failure()}) url=${download.url().slice(0, 40)}`));
 const pdf = await readFile(caminho);
