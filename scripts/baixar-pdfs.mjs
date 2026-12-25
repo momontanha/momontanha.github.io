@@ -2,7 +2,8 @@
 // Esses PDFs são grandes demais para o repositório e ficam no Google Drive do Leandro (link público);
 // a lista está em scripts/pdfs-do-drive.json: { arquivo, drive (id do arquivo), bytes }.
 // Também transforma cada página do PDF em JPEG (public/croquis/<nome>/p-NN.jpg + paginas.json), para o croqui
-// aparecer dentro da página do site e ficar salvo offline junto. Precisa do pdftoppm (pacote poppler-utils).
+// aparecer dentro da página do site e ficar salvo offline junto, e tira o texto de cada página (texto.json) para a
+// busca por via/setor. Precisa do pdftoppm e do pdftotext (pacote poppler-utils).
 // Roda antes do build (npm run build). Se o arquivo já está lá com o tamanho certo, não baixa de novo.
 // Falha (e o site não publica) se o Drive devolver outra coisa que não o PDF esperado.
 import { readFile, writeFile, mkdir, stat, readdir, rm } from 'node:fs/promises';
@@ -48,14 +49,22 @@ async function gerarPaginas(pdf, bytes) {
   const pastaPaginas = pdf.replace(/\.pdf$/, '');
   const indice = join(pastaPaginas, 'paginas.json');
   const feito = JSON.parse(await readFile(indice, 'utf8').catch(() => 'null'));
-  if (feito?.bytes === bytes) return feito.paginas.length;
+  if (feito?.bytes === bytes && feito.versao === 2) return feito.paginas.length;
   await rm(pastaPaginas, { recursive: true, force: true });
   await mkdir(pastaPaginas, { recursive: true });
   execFileSync('pdftoppm', ['-jpeg', '-jpegopt', 'quality=78', '-scale-to-x', '1300', '-scale-to-y', '-1', pdf, join(pastaPaginas, 'p')]);
   const arquivos = (await readdir(pastaPaginas)).filter((f) => f.endsWith('.jpg')).sort();
   const paginas = [];
   for (const f of arquivos) paginas.push({ arquivo: f, ...medidasJpeg(await readFile(join(pastaPaginas, f))) });
-  await writeFile(indice, JSON.stringify({ bytes, paginas }));
+  // texto de cada página para a busca: linhas limpas, sem o rodapé repetido do guia
+  const texto = execFileSync('pdftotext', ['-enc', 'UTF-8', pdf, '-'], { maxBuffer: 64 * 1024 * 1024 }).toString('utf8');
+  const porPagina = texto.split('\f').slice(0, paginas.length).map((t, i) => {
+    const linhas = t.split('\n').map((l) => l.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    const sem = linhas.filter((l, j) => !(j >= linhas.length - 3 && (/guia de escalada$/i.test(l) || /·\s*\d+$/.test(l))));
+    return [i + 1, sem];
+  }).filter(([, l]) => l.length);
+  await writeFile(join(pastaPaginas, 'texto.json'), JSON.stringify(porPagina));
+  await writeFile(indice, JSON.stringify({ bytes, versao: 2, paginas }));
   return paginas.length;
 }
 

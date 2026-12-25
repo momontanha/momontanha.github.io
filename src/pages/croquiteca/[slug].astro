@@ -17,9 +17,12 @@ const pdfLocal = pdf ? url(`/croquis/${pdf.arquivo}`) : undefined;
 // páginas do PDF em imagem, geradas no build por scripts/baixar-pdfs.mjs (sem elas, a seção não aparece)
 const pastaPaginas = pdf ? pdf.arquivo.replace(/\.pdf$/, '') : '';
 let paginas: { arquivo: string; largura: number; altura: number }[] = [];
+let textoPaginas: [number, string[]][] = [];
 if (pdf) {
   try { paginas = JSON.parse(readFileSync(`public/croquis/${pastaPaginas}/paginas.json`, 'utf8')).paginas; } catch {}
+  try { textoPaginas = JSON.parse(readFileSync(`public/croquis/${pastaPaginas}/texto.json`, 'utf8')); } catch {}
 }
+const temBusca = paginas.length > 0 && textoPaginas.length > 0;
 const proprio = croqui ? await getEntry('croquis', croqui) : undefined;
 const og = capa ? (await getImage({ src: capa, width: 1200 })).src : undefined;
 const descricao = `Croqui de escalada ${nome} (${regiao}, PR) — ${tipo}. Acesso, croquis e links na croquiteca do Momontanha.`;
@@ -53,13 +56,22 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
       {mapa && <li><a class="botao secundario" href={mapa} target="_blank" rel="noopener">Ver no mapa<small>{coordenadas!.join(', ')}</small></a></li>}
     </ul>
     {pdf && <p class="credito-pdf meta">{pdf.credito}</p>}
+    {temBusca && (
+      <section class="busca-croquis" id="busca">
+        <label for="campo-busca">Buscar nos croquis</label>
+        <input id="campo-busca" type="search" placeholder="Nome da via, setor, grau, conquistador…" autocomplete="off" enterkeyhint="search" />
+        <p class="meta" data-busca-status>Digite pelo menos 2 letras. Funciona sem internet depois de salvar no celular.</p>
+        <ol class="resultados-busca" data-busca-resultados></ol>
+        <script is:inline type="application/json" id="indice-busca" set:html={JSON.stringify(textoPaginas).replace(/</g, '\\u003c')} />
+      </section>
+    )}
     <Content />
     {paginas.length > 0 && (
       <section class="paginas-pdf" id="croquis">
         <h2>Croquis</h2>
         <p class="meta">{pdf!.rotulo}, edição {pdf!.edicao}. {pdf!.credito} Toque numa página para abrir em tela cheia e dar zoom.</p>
         {paginas.map((p, i) => (
-          <figure>
+          <figure id={`p-${i + 1}`}>
             <a href={url(`/croquis/${pastaPaginas}/${p.arquivo}`)}>
               <img src={url(`/croquis/${pastaPaginas}/${p.arquivo}`)} width={p.largura} height={p.altura} alt={`${nome}: página ${i + 1} do guia de croquis`} loading={i < 2 ? 'eager' : 'lazy'} decoding="async" />
             </a>
@@ -68,6 +80,7 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
         ))}
       </section>
     )}
+    {temBusca && <a class="voltar-busca" href="#busca" aria-label="Voltar para a busca">↑ Buscar</a>}
   </div>
   {pdf && (
     <script>
@@ -76,10 +89,65 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
       ligarDownloadsPdf();
     </script>
   )}
+  {temBusca && (
+    <script>
+      // busca nas páginas do guia (texto tirado do PDF no build); tudo local, funciona offline
+      const indice: [number, string[]][] = JSON.parse(document.getElementById('indice-busca')!.textContent || '[]');
+      const normalizar = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const paginas = indice.map(([n, linhas]) => {
+        const norm = linhas.map(normalizar);
+        const topo = norm.slice(0, 2).join(' ');
+        return { n, linhas, norm, tudo: norm.join(' '), lista: /lista de vias|indice|sumario/.test(topo) };
+      });
+      const campo = document.getElementById('campo-busca') as HTMLInputElement;
+      const status = document.querySelector<HTMLElement>('[data-busca-status]')!;
+      const lista = document.querySelector<HTMLOListElement>('[data-busca-resultados]')!;
+      const el = (tag: string, classe: string, texto: string) => Object.assign(document.createElement(tag), { className: classe, textContent: texto });
+
+      function buscar() {
+        const termos = normalizar(campo.value).split(/\s+/).filter(Boolean);
+        lista.replaceChildren();
+        if (termos.join('').length < 2) { status.textContent = 'Digite pelo menos 2 letras.'; return; }
+        const achadas = paginas.filter((p) => termos.every((t) => p.tudo.includes(t)))
+          .sort((a, b) => Number(a.lista) - Number(b.lista) || a.n - b.n);
+        status.textContent = achadas.length ? `${achadas.length} página${achadas.length > 1 ? 's' : ''} com "${campo.value.trim()}"` : 'Nada encontrado. Tente outra grafia ou só uma parte do nome.';
+        for (const p of achadas.slice(0, 60)) {
+          const item = document.createElement('li');
+          const link = Object.assign(document.createElement('a'), { href: `#p-${p.n}` });
+          link.append(el('span', 'rb-onde', `${p.linhas[0]} · pág. ${p.n}`));
+          // mostra as linhas com o termo mais longo (normalmente o nome da via), e o que vem logo depois (grau, tamanho)
+          const chave = [...termos].sort((a, b) => b.length - a.length)[0];
+          const idx = p.norm.map((l, i) => (l.includes(chave) ? i : -1)).filter((i) => i >= 0).slice(0, 2);
+          for (const i of idx) {
+            link.append(el('strong', 'rb-linha', p.linhas[i]));
+            const extra = p.linhas.slice(i + 1, i + 3).join(' · ');
+            if (extra) link.append(el('span', 'rb-extra', extra));
+          }
+          item.append(link);
+          lista.append(item);
+        }
+        if (achadas.length > 60) lista.append(el('li', 'meta', `Mais ${achadas.length - 60} páginas. Refine a busca.`));
+      }
+      let espera: ReturnType<typeof setTimeout>;
+      campo.addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(buscar, 150); });
+      campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clearTimeout(espera); buscar(); campo.blur(); } });
+    </script>
+  )}
 </Base>
 
 <style>
   .credito-pdf { margin-top: -0.4rem; }
+  .busca-croquis { background: var(--superficie); border: 1px solid var(--linha); border-radius: 12px; padding: 0.9rem 1rem; margin: 1.2rem 0 1.6rem; }
+  .busca-croquis label { display: block; font-weight: 700; color: var(--titulo); margin-bottom: 0.4rem; }
+  .busca-croquis input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 0.6rem 0.75rem; border-radius: 8px; border: 1px solid var(--titulo); background: var(--fundo); color: var(--tinta); }
+  .busca-croquis .meta { margin: 0.5rem 0 0; }
+  .resultados-busca { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.4rem; max-height: 60vh; overflow-y: auto; }
+  .resultados-busca a { display: grid; gap: 0.1rem; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--linha); text-decoration: none; color: var(--tinta); background: var(--fundo); }
+  .rb-onde { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
+  .rb-linha { color: var(--titulo); }
+  .rb-extra { font-size: 0.85rem; opacity: 0.8; }
+  .voltar-busca { position: fixed; right: 1rem; bottom: 1rem; z-index: 5; background: var(--marca); color: var(--sobre-marca) !important; text-decoration: none; font-weight: 600; padding: 0.55rem 0.9rem; border-radius: 99px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
+  .paginas-pdf figure { scroll-margin-top: 0.5rem; }
   .paginas-pdf { margin-top: 2.4rem; }
   .paginas-pdf figure { margin: 0 0 1rem; }
   .paginas-pdf img { display: block; width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--linha); background: #fff; }
