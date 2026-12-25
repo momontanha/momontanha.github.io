@@ -142,10 +142,11 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
   .busca-croquis input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.05rem; padding: 0.6rem 0.75rem; border-radius: 8px; border: 1px solid var(--titulo); background: var(--fundo); color: var(--tinta); }
   .busca-croquis .meta { margin: 0.5rem 0 0; }
   .resultados-busca { list-style: none; padding: 0; margin: 0.6rem 0 0; display: grid; gap: 0.4rem; max-height: 60vh; overflow-y: auto; }
-  .resultados-busca a { display: grid; gap: 0.1rem; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--linha); text-decoration: none; color: var(--tinta); background: var(--fundo); }
-  .rb-onde { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
-  .rb-linha { color: var(--titulo); }
-  .rb-extra { font-size: 0.85rem; opacity: 0.8; }
+  /* os resultados são criados pelo script, então os estilos precisam ser globais */
+  .resultados-busca :global(a) { display: grid; gap: 0.1rem; padding: 0.55rem 0.7rem; border-radius: 8px; border: 1px solid var(--linha); text-decoration: none; color: var(--tinta); background: var(--fundo); }
+  .resultados-busca :global(.rb-onde) { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.7; }
+  .resultados-busca :global(.rb-linha) { color: var(--titulo); }
+  .resultados-busca :global(.rb-extra) { font-size: 0.85rem; opacity: 0.8; }
   .voltar-busca { position: fixed; right: 1rem; bottom: 1rem; z-index: 5; background: var(--marca); color: var(--sobre-marca) !important; text-decoration: none; font-weight: 600; padding: 0.55rem 0.9rem; border-radius: 99px; box-shadow: 0 2px 8px rgb(0 0 0 / 0.25); }
   .paginas-pdf figure { scroll-margin-top: 0.5rem; }
   .paginas-pdf { margin-top: 2.4rem; }
