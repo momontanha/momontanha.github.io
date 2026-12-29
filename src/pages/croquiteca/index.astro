@@ -2,9 +2,10 @@
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import CartaoCroqui from '../../components/CartaoCroqui.astro';
-import { slugify } from '../../lib/util';
+import { slugify, url } from '../../lib/util';
 
 const verbetes = await getCollection('croquiteca');
+const proprios = await getCollection('croquis', (c) => !c.data.rascunho);
 const ordem = ['Anhangava', 'Serra do Ibitiraquire', 'Serra do Marumbi', 'São Luiz do Purunã', 'Campos Gerais', 'Lapa', 'Serra do Quiriri', 'Litoral'];
 const regioes = [...new Set(verbetes.map((v) => v.data.regiao))].sort((a, b) => {
   const ia = ordem.indexOf(a), ib = ordem.indexOf(b);
@@ -18,15 +19,21 @@ const porRegiao = regioes.map((r) => ({
 <Base titulo="Croquiteca" descricao="Croquis de escalada do Paraná: Anhangava, Ibitiraquire, Marumbi, São Luiz do Purunã, Campos Gerais e litoral. Acesso, tracklogs, PDFs e links para os guias.">
   <h1>Croquiteca</h1>
   <p>Tudo o que eu reuni de croqui de escalada do Paraná: acesso, tracklog, PDFs e, para os guias publicados e vendidos, o link de onde comprar.</p>
-  <p class="aviso">Croquis informais, juntados ao longo dos anos. Confirme sempre na rocha e respeite as regras de acesso de cada lugar.</p>
   <input class="busca" type="search" placeholder="Buscar setor, montanha, região…" aria-label="Buscar na croquiteca" id="busca" />
-  <nav class="meta" aria-label="Regiões">
-    {porRegiao.map((g, i) => <>{i > 0 && ' · '}<a href={`#${slugify(g.regiao)}`}>{g.regiao}</a></>)}
+  <nav class="chips" aria-label="Regiões">
+    <a href="#croquis-proprios">Croquis próprios</a>
+    {porRegiao.map((g) => <a href={`#${slugify(g.regiao)}`}>{g.regiao}</a>)}
   </nav>
+  <section class="regiao" id="croquis-proprios">
+    <h2>Croquis próprios</h2>
+    <ul class="botoes">
+      {proprios.map((c) => <li><a class="botao" href={url(`/croquis/${c.id}/`)}>{c.data.setor}<small>versão {c.data.versao} · web e PDF</small></a></li>)}
+    </ul>
+  </section>
   {porRegiao.map((g) => (
     <section class="regiao" id={slugify(g.regiao)} data-regiao>
       <h2>{g.regiao}</h2>
-      <div class="grade">{g.itens.map((v) => <CartaoCroqui verbete={v} />)}</div>
+      <div class="grade linhas">{g.itens.map((v) => <CartaoCroqui verbete={v} />)}</div>
     </section>
   ))}
   <script>
@@ -45,4 +52,5 @@ const porRegiao = regioes.map((r) => ({
       });
     });
   </script>
+  <p class="aviso">Croquis informais, juntados ao longo dos anos. Confirme sempre na rocha e respeite as regras de acesso de cada lugar.</p>
 </Base>

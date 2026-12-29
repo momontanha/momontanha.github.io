@@ -1,5 +1,8 @@
 ---
+import '@fontsource/barlow-condensed/700.css';
+import '@fontsource-variable/inter';
 import '../styles/global.css';
+import Icone from '../components/Icone.astro';
 import { url } from '../lib/util';
 
 interface Props {
@@ -14,15 +17,22 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 const tituloCompleto = titulo === 'Momontanha' ? titulo : `${titulo} | Momontanha`;
 const og = imagem ? new URL(imagem, Astro.site).href : undefined;
 const atual = Astro.url.pathname;
+// menu do computador (no celular, as abas embaixo fazem esse papel)
 const menu = [
-  { href: url('/relatos/'), rotulo: 'Relatos' },
   { href: url('/croquiteca/'), rotulo: 'Croquiteca' },
-  // links externos abrem em nova guia
+  { href: url('/relatos/'), rotulo: 'Relatos' },
   { href: 'https://pt.wikiloc.com/wikiloc/user.do?id=1772038', rotulo: 'Tracklogs', externo: true },
   { href: 'https://www.youtube.com/@baitacaZellers', rotulo: 'Vídeos', externo: true },
   { href: url('/sobre/'), rotulo: 'Sobre' },
-  { href: url('/offline/'), rotulo: 'Offline' },
+  { href: url('/offline/'), rotulo: 'Salvos' },
 ];
+const inicio = url('/');
+const abas = [
+  { href: inicio, rotulo: 'Início', icone: 'casa', ativa: atual === inicio || atual === url('/index.html') },
+  { href: url('/croquiteca/'), rotulo: 'Croquiteca', icone: 'montanha', ativa: atual.startsWith(url('/croquiteca/')) || atual.startsWith(url('/croquis/')) },
+  { href: url('/relatos/'), rotulo: 'Relatos', icone: 'caderno', ativa: atual.startsWith(url('/relatos/')) },
+  { href: url('/offline/'), rotulo: 'Salvos', icone: 'baixar', ativa: atual.startsWith(url('/offline/')) },
+] as const;
 ---
 <!doctype html>
 <html lang="pt-BR">
@@ -33,7 +43,8 @@ const menu = [
       try { const t = localStorage.getItem('tema'); if (t === 'claro' || t === 'escuro') document.documentElement.dataset.tema = t; } catch {}
     </script>
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#23402f" />
+    <meta name="theme-color" content="#23402f" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1a201c" media="(prefers-color-scheme: dark)" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descricao} />
@@ -61,15 +72,17 @@ const menu = [
         <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 27 12 9l5 8 4-6 9 16Z" fill="currentColor" /></svg>
         Momontanha
       </a>
-      <nav aria-label="Principal">
+      <nav class="nav-larga" aria-label="Principal">
         {menu.map((m) => m.externo
           ? <a href={m.href} target="_blank" rel="noopener">{m.rotulo}</a>
           : <a href={m.href} aria-current={atual.startsWith(m.href) ? 'page' : undefined}>{m.rotulo}</a>)}
       </nav>
+      <a class="pilula-rede" href={url('/offline/')} data-rede hidden><Icone nome="semrede" />Sem internet</a>
       <button class="botao-tema" type="button" aria-label="Alternar modo claro ou escuro" title="Modo claro / escuro">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" /></svg>
       </button>
     </header>
+    <slot name="topo" />
     <main>
       <slot />
     </main>
@@ -77,15 +90,35 @@ const menu = [
       <p>
         <a href="https://pt.wikiloc.com/wikiloc/user.do?id=1772038" target="_blank" rel="noopener">Trilhas no Wikiloc</a> ·
         <a href="https://www.youtube.com/@baitacaZellers" target="_blank" rel="noopener">Vídeos no YouTube</a> ·
+        <a href={url('/sobre/')}>Sobre</a> ·
         <a href={url('/rss.xml')}>RSS</a>
       </p>
       <p class="pequeno">Momontanha — relatos de montanha e croquiteca do Paraná. Croquis pessoais e informais: confirme sempre na rocha.</p>
     </footer>
+    <nav class="tabbar" aria-label="Navegação">
+      {abas.map((a) => (
+        <a href={a.href} aria-current={a.ativa ? 'page' : undefined}><span class="pil"><Icone nome={a.icone} /></span>{a.rotulo}</a>
+      ))}
+    </nav>
     <script is:inline define:vars={{ sw: url('/sw.js'), escopo: url('/') }}>
       // app instalável e offline (public/sw.js)
       if ('serviceWorker' in navigator && !document.documentElement.classList.contains('modo-pdf')) {
         addEventListener('load', () => navigator.serviceWorker.register(sw, { scope: escopo }).catch(() => {}));
       }
+    </script>
+    <script is:inline>
+      // sem internet: mostra o aviso no topo e apaga o que não está salvo no celular
+      (() => {
+        const aviso = document.querySelector('[data-rede]');
+        const ver = () => { const off = !navigator.onLine; if (aviso) aviso.hidden = !off; document.documentElement.classList.toggle('sem-rede', off); };
+        addEventListener('online', ver); addEventListener('offline', ver); ver();
+        // marca os itens já salvos no celular (lista gravada por src/lib/offline.ts)
+        let salvos = {};
+        try { salvos = JSON.parse(localStorage.getItem('momontanha-offline') || '{}'); } catch {}
+        document.querySelectorAll('[data-salvo-slug]').forEach((el) => {
+          if (el.dataset.salvoSlug.split(' ').some((s) => salvos[s])) el.classList.add('salvo');
+        });
+      })();
     </script>
     <script is:inline>
       document.querySelector('.botao-tema')?.addEventListener('click', () => {
