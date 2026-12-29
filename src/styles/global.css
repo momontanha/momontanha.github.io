@@ -14,6 +14,7 @@
   --marca: light-dark(#23402f, #1a201c);
   --sobre-marca: light-dark(#f4f1e8, #e6e9e4);
   --sobre-marca-suave: light-dark(#c9d6cc, #a3ada6);
+  --botao: light-dark(#23402f, #2f5e43);
   --destaque: light-dark(#a84c1a, #e08a52);
   --sobre-destaque: light-dark(#ffffff, #1a120c);
   --destaque-suave: light-dark(#f6e3d6, rgb(224 138 82 / 0.16));
@@ -37,7 +38,7 @@
 /* impressão e PDF sempre no claro */
 @media print { :root, :root[data-tema='escuro'] { color-scheme: light; } }
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; overflow-x: clip; }
 img { max-width: 100%; height: auto; }
 a { color: var(--link); }
 a:hover { color: var(--destaque); }
@@ -110,7 +111,7 @@ main { padding: 1.5rem max(1rem, calc((100% - var(--largura)) / 2)) 3rem; }
 
 /* botões de link */
 .botoes { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 1rem 0; padding: 0; list-style: none; }
-.botao { display: inline-flex; flex-direction: column; padding: 0.65rem 1rem; border-radius: 14px; background: var(--marca); color: var(--sobre-marca) !important; text-decoration: none; font-weight: 600; }
+.botao { display: inline-flex; flex-direction: column; padding: 0.65rem 1rem; border-radius: 14px; background: var(--botao); color: #f4f1e8 !important; text-decoration: none; font-weight: 600; }
 .botao small { font-weight: 400; opacity: 0.8; font-size: 0.75rem; }
 .botao.guia { background: var(--destaque); }
 .botao.secundario { background: var(--superficie); color: var(--titulo) !important; border: 1px solid var(--titulo); }

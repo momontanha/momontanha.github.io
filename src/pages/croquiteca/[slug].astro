@@ -150,8 +150,8 @@ const mapa = coordenadas ? `https://www.google.com/maps/search/?api=1&query=${co
   .credito-pdf { margin-top: -0.4rem; }
   /* busca: ação principal, presa no topo enquanto rola os croquis */
   .busca-croquis { position: sticky; top: 0; z-index: 6; background: var(--fundo); padding: 0.6rem 0 0.5rem; margin: 0.4rem 0 0.8rem; border-bottom: 1px solid var(--linha); }
-  .busca-croquis input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; padding: 0.75rem 0.9rem 0.75rem 2.6rem; border-radius: 12px; border: 2px solid var(--marca); background: var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") no-repeat 0.8rem center; color: var(--tinta); }
-  .busca-croquis input:focus { outline: 3px solid color-mix(in srgb, var(--marca) 35%, transparent); }
+  .busca-croquis input { width: 100%; box-sizing: border-box; font: inherit; font-size: 1.15rem; padding: 0.75rem 0.9rem 0.75rem 2.6rem; border-radius: 12px; border: 2px solid var(--destaque); background: var(--superficie) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23888' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='8.5' cy='8.5' r='6'/%3E%3Cpath d='m13 13 5 5'/%3E%3C/svg%3E") no-repeat 0.8rem center; color: var(--tinta); }
+  .busca-croquis input:focus { outline: 3px solid color-mix(in srgb, var(--destaque) 35%, transparent); }
   .busca-croquis .meta { margin: 0.35rem 0 0; font-size: 0.78rem; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .info-setor { margin: 1rem 0 0; border: 1px solid var(--linha); border-radius: 12px; background: var(--superficie); padding: 0 1rem; }
