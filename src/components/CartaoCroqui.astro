@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { getEntry, type CollectionEntry } from 'astro:content';
 import { url } from '../lib/util';
+import Icone from './Icone.astro';
 interface Props { verbete: CollectionEntry<'croquiteca'> }
 const { verbete } = Astro.props;
 const { nome, tipo, capa, croqui, links } = verbete.data;
@@ -17,12 +18,15 @@ const resumo = temProprio
       ? 'Croqui para baixar'
       : 'Croqui, acesso e links';
 const busca = [nome, verbete.data.regiao, tipo, ...verbete.data.tags].join(' ').toLowerCase();
+// slugs com que ele pode estar salvo no celular: o PDF do verbete ou o croqui próprio
+const slugsSalvo = [`croquiteca-${verbete.id}`, croqui].filter(Boolean).join(' ');
 ---
-<a class="cartao" href={url(`/croquiteca/${verbete.id}/`)} data-busca={busca}>
-  {capa && <Image src={capa} alt="" width={640} />}
+<a class="cartao linha" href={url(`/croquiteca/${verbete.id}/`)} data-busca={busca} data-salvo-slug={slugsSalvo}>
+  {capa ? <Image src={capa} alt="" width={200} /> : <span class="sem-foto"><Icone nome="montanha" /></span>}
   <div class="corpo">
     <span class="etiqueta">{tipo}</span>
     <h3>{nome}</h3>
     <p>{resumo}</p>
   </div>
+  <span class="selo-salvo" title="Salvo no celular"><Icone nome="check" traco={2.6} /><span class="sr-only">Salvo no celular</span></span>
 </a>

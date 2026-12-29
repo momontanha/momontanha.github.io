@@ -24,3 +24,9 @@ jobs:
       - run: npm run pdfs:drive
       - run: npm run build:site
       - run: node scripts/testar-offline.mjs
+      - run: node scripts/capturas.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: capturas/
+          retention-days: 7

@@ -2,27 +2,66 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import CartaoRelato from '../components/CartaoRelato.astro';
+import Icone from '../components/Icone.astro';
 import { url } from '../lib/util';
 
 const relatos = (await getCollection('relatos', (r) => !r.data.rascunho))
   .sort((a, b) => b.data.data.getTime() - a.data.data.getTime());
 const verbetes = await getCollection('croquiteca');
-const regioes = [...new Set(verbetes.map((v) => v.data.regiao))].filter((r) => r !== 'A confirmar');
+const proprios = (await getCollection('croquis', (c) => !c.data.rascunho)).map((c) => c.data.setor);
 ---
-<Base titulo="Momontanha">
-  <section class="hero">
-    <h1>Momontanha</h1>
-    <p>Relatos de trilhas, travessias e escaladas nas serras do Paraná, e uma croquiteca com tudo o que eu reuni de croqui, acesso e tracklog da região.</p>
-    <ul class="botoes">
-      <li><a class="botao" href={url('/croquiteca/')}>Croquiteca<small>{verbetes.length} setores e montanhas</small></a></li>
-      <li><a class="botao secundario" href={url('/relatos/')}>Relatos<small>{relatos.length} histórias</small></a></li>
-    </ul>
-    <p class="meta">Regiões: {regioes.join(' · ')}</p>
+<Base titulo="Momontanha" classe="inicio">
+  <section class="hero-inicio" slot="topo">
+    <span class="pilula">Serras do Paraná</span>
+    <h1>Croquis, relatos<br />e trilhas na mão.</h1>
+    <p>Salve o que precisa antes de subir. Na montanha, tudo abre sem sinal.</p>
   </section>
+
+  <a class="cartao-salvo" href={url('/offline/')} data-ultimo-salvo>
+    <span class="ico"><Icone nome="baixar" /></span>
+    <span class="txt">
+      <span class="etiqueta" data-us-rotulo>Use sem internet</span>
+      <strong data-us-nome>Salve croquis no celular</strong>
+      <span data-us-det>Instale o app e salve antes de sair de casa</span>
+    </span>
+    <span class="seta"><Icone nome="seta" traco={2.4} /></span>
+  </a>
+
+  <h2>Temas</h2>
+  <nav class="temas" aria-label="Temas">
+    <a class="tema-cartao" href={url('/croquiteca/')}><span class="ico"><Icone nome="montanha" /></span><strong>Croquiteca</strong><span>{verbetes.length} setores e montanhas</span></a>
+    <a class="tema-cartao" href={url('/croquiteca/#croquis-proprios')}><span class="ico"><Icone nome="lapis" /></span><strong>Croquis próprios</strong><span>{proprios.join(' e ')}</span></a>
+    <a class="tema-cartao" href={url('/relatos/')}><span class="ico"><Icone nome="caderno" /></span><strong>Relatos</strong><span>{relatos.length} histórias</span></a>
+    <a class="tema-cartao" href={url('/offline/')}><span class="ico ok"><Icone nome="baixar" /></span><strong>Salvos</strong><span data-qtd-salvos>No celular, sem internet</span></a>
+    <a class="tema-cartao" href="https://pt.wikiloc.com/wikiloc/user.do?id=1772038" target="_blank" rel="noopener"><span class="ico neutro"><Icone nome="trilha" /></span><strong>Tracklogs</strong><span>No Wikiloc</span></a>
+    <a class="tema-cartao" href="https://www.youtube.com/@baitacaZellers" target="_blank" rel="noopener"><span class="ico neutro"><Icone nome="video" /></span><strong>Vídeos</strong><span>No YouTube</span></a>
+  </nav>
 
   <h2>Relatos recentes</h2>
   <div class="grade">
-    {relatos.slice(0, 6).map((r) => <CartaoRelato relato={r} />)}
+    {relatos.slice(0, 3).map((r) => <CartaoRelato relato={r} />)}
   </div>
   <p><a href={url('/relatos/')}>Ver todos os relatos →</a></p>
+  <p class="meta">Relatos de trilhas, travessias e escaladas nas serras do Paraná, e uma croquiteca com tudo o que eu reuni de croqui, acesso e tracklog da região.</p>
+  <p class="aviso">Croquis pessoais e informais: confirme sempre na rocha.</p>
+
+  <script>
+    import { lerSalvos } from '../lib/offline';
+    // cartão do topo: o último croqui salvo no celular, se houver
+    const lista = Object.values(lerSalvos()).sort((a, b) => (b.salvoEm || '').localeCompare(a.salvoEm || ''));
+    if (lista.length) {
+      const u = lista[0];
+      const cartao = document.querySelector<HTMLAnchorElement>('[data-ultimo-salvo]')!;
+      cartao.href = u.pagina;
+      cartao.querySelector('[data-us-rotulo]')!.textContent = 'Último salvo';
+      cartao.querySelector('[data-us-nome]')!.textContent = u.titulo;
+      cartao.querySelector('[data-us-det]')!.textContent = 'Abre sem internet';
+      document.querySelector('[data-qtd-salvos]')!.textContent = lista.length === 1 ? '1 croqui no celular' : `${lista.length} croquis no celular`;
+    }
+  </script>
 </Base>
+
+<style is:global>
+  .inicio main { padding-top: 1.2rem; }
+  .inicio main > h2 { margin: 1.8rem 0 0.8rem; font-size: 1.6rem; }
+</style>
